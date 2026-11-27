@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Browse the Apex Motors demo vehicle inventory. Search and filter a considered selection of fictional pre-owned cars and SUVs.">
+    <meta name="theme-color" content="#ffffff">
+    <title>Vehicle Inventory | Apex Motors</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="data/vehicles.js" defer></script>
+    <script src="js/main.js" defer></script>
+    <script src="js/inventory.js" defer></script>
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header"><div class="container header-container">
+        <a href="index.html" class="brand" aria-label="Apex Motors home"><span class="brand-name">APEX</span><span class="brand-subtitle">MOTORS</span></a>
+        <button class="menu-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation"><span aria-hidden="true">☰</span></button>
+        <nav class="main-navigation" id="primary-navigation" aria-label="Main navigation"><a href="index.html" class="nav-link">Home</a><a href="inventory.html" class="nav-link active" aria-current="page">Inventory</a><a href="about.html" class="nav-link">About</a><a href="contact.html" class="nav-link">Contact</a></nav>
+        <a href="contact.html" class="header-button">Talk with us <span aria-hidden="true">→</span></a>
+    </div></header>
+    <main id="main-content">
+        <section class="page-hero"><div class="container"><p class="eyebrow">The collection</p><h1>Find the one that fits.</h1><p>A useful mix of well-rounded vehicles, each with the details you need to make a confident choice. All listings are fictional demo inventory.</p></div></section>
+        <section class="section"><div class="container">
+            <div class="inventory-layout">
+                <button class="mobile-filter-toggle" type="button" aria-expanded="false" aria-controls="inventory-filters">Filter inventory <span aria-hidden="true">＋</span></button>
+                <aside class="filter-panel" id="inventory-filters" aria-label="Filter vehicles">
+                    <div class="filter-title"><h2>Refine your search</h2><button class="filter-reset" type="button" id="reset-filters">Reset all</button></div>
+                    <div class="filter-group"><label for="search">Search inventory</label><input id="search" type="search" placeholder="Make, model, keyword" autocomplete="off"></div>
+                    <div class="filter-group"><label for="make">Make</label><select id="make"><option value="">All makes</option></select></div>
+                    <div class="filter-group"><label for="model">Model</label><select id="model" disabled><option value="">All models</option></select></div>
+                    <div class="filter-group"><label>Price range</label><div class="range-row"><input id="price-min" type="number" min="0" step="1000" placeholder="Min $" aria-label="Minimum price"><input id="price-max" type="number" min="0" step="1000" placeholder="Max $" aria-label="Maximum price"></div></div>
+                    <div class="filter-group"><label>Model year</label><div class="range-row"><input id="year-min" type="number" min="1990" max="2035" placeholder="From" aria-label="Minimum model year"><input id="year-max" type="number" min="1990" max="2035" placeholder="To" aria-label="Maximum model year"></div></div>
+                    <div class="filter-group"><label for="body">Body style</label><select id="body"><option value="">All body styles</option></select></div>
+                    <div class="filter-group"><label for="mileage-max">Maximum mileage</label><input id="mileage-max" type="number" min="0" step="5000" placeholder="Any mileage"></div>
+                    <div class="filter-group"><label for="transmission">Transmission</label><select id="transmission"><option value="">Any transmission</option></select></div>
+                </aside>
+                <div>
+                    <div class="results-topline">
+                        <p class="results-count" id="results-count" aria-live="polite"></p>
+                        <div class="results-controls">
+                            <label class="sort-control" for="condition">Condition
+                                <select id="condition">
+                                    <option value="">All conditions</option>
+                                    <option value="New">New</option>
+                                    <option value="Pre-owned">Pre-owned</option>
+                                </select>
+                            </label>
+                            <label class="sort-control" for="sort">Sort by
+                                <select id="sort">
+                                    <option value="featured">Featured</option>
+                                    <option value="price-low">Price: low to high</option>
+                                    <option value="price-high">Price: high to low</option>
+                                    <option value="year-new">Year: newest</option>
+                                    <option value="mileage-low">Mileage: lowest</option>
+                                </select>
+                            </label>
+                        </div>
+                    </div>
+                    <div id="inventory-results" class="vehicle-grid" aria-live="polite"></div>
+                    <div id="empty-results" class="empty-state" hidden><h2>No exact matches.</h2><p>Try adjusting your filters or clearing your search to see all vehicles.</p><button class="button button-outline" id="empty-reset" type="button">Clear filters</button></div>
+                </div>
+            </div>
+        </div></section>
+    </main>
+    <footer class="site-footer"><div class="container"><div class="footer-grid"><div><a href="index.html" class="brand footer-brand"><span class="brand-name">APEX</span><span class="brand-subtitle">MOTORS</span></a><p class="footer-copy">A considered collection and a more straightforward way to find your next drive.</p></div><div><h2 class="footer-heading">Explore</h2><div class="footer-links"><a href="inventory.html">Inventory</a><a href="about.html">Our story</a><a href="contact.html">Get in touch</a></div></div><div><h2 class="footer-heading">Say hello</h2><div class="footer-links"><a href="tel:+15550140188">(555) 014-0188</a><span>123 Market Street<br>Sample City, ST 00000</span></div></div></div><div class="footer-bottom"><span>© <span data-year></span> Apex Motors · Fictional dealership demo</span><span class="demo-disclaimer">Demo details only. Not a real dealership.</span></div></div></footer>
+</body>
+</html>
