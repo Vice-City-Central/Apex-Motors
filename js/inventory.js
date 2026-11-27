@@ -1,8 +1,8 @@
 (() => {
-  const vehicles = window.APEX_VEHICLES || [];
   const results = document.querySelector("#inventory-results");
   if (!results) return;
 
+  window.ApexSite.ready.then((vehicles) => {
   const elements = {
     search: document.querySelector("#search"),
     make: document.querySelector("#make"),
@@ -110,4 +110,5 @@
 
   updateModels();
   render();
+  });
 })();

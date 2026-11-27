@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Authenticated local owner dashboard for the Apex Motors dealership website portfolio demo.">
+    <meta name="theme-color" content="#ffffff">
+    <title>Dealer Dashboard | Apex Motors Demo</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/main.js" defer></script>
+    <script src="js/admin.js" defer></script>
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header"><div class="container header-container">
+        <a href="index.html" class="brand" aria-label="Apex Motors home"><span class="brand-name">APEX</span><span class="brand-subtitle">MOTORS</span></a>
+        <button class="menu-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation"><span aria-hidden="true">☰</span></button>
+        <nav class="main-navigation" id="primary-navigation" aria-label="Main navigation"><a href="index.html" class="nav-link">Home</a><a href="inventory.html" class="nav-link">Inventory</a><a href="dealer.html" class="nav-link">For dealers</a><a href="contact.html" class="nav-link">Contact</a></nav>
+        <a href="inventory.html" class="header-button">View showroom <span aria-hidden="true">→</span></a>
+    </div></header>
+    <main id="main-content">
+        <section class="page-hero"><div class="container"><p class="eyebrow">Private local tools</p><h1>Dealer dashboard</h1><p>Manage the sample stock and review demo inquiries. This dashboard requires a local Node server and an owner account; it is not connected to the public static preview.</p></div></section>
+        <section class="section"><div class="container admin-container">
+            <p class="admin-demo-notice">Use fictional customer details. Inquiries are stored in the local SQLite file only; this demo does not email leads or sync a CRM.</p>
+            <p class="form-status admin-status" id="admin-status" role="status" aria-live="polite"></p>
+            <section id="admin-unavailable" class="admin-panel" hidden><h2>Local backend not connected</h2><p>The hosted GitHub Pages version is a static preview. Start the Node server from the project folder, create an owner account, then reload this page to test management and the inbox.</p></section>
+            <section id="admin-login" class="admin-panel" hidden>
+                <p class="eyebrow">Owner access</p><h2>Sign in to dealer tools</h2>
+                <form id="admin-login-form" class="admin-login-form">
+                    <div class="form-field"><label for="admin-email">Owner email</label><input id="admin-email" name="email" type="email" autocomplete="username" required maxlength="254"></div>
+                    <div class="form-field"><label for="admin-password">Password</label><input id="admin-password" name="password" type="password" autocomplete="current-password" required maxlength="128"></div>
+                    <button class="button" type="submit">Sign in <span aria-hidden="true">→</span></button>
+                </form>
+                <p class="form-hint">Create the first owner account in the local terminal with <code>npm run setup:admin</code>. Passwords are stored as salted scrypt hashes.</p>
+            </section>
+            <section id="admin-dashboard" hidden>
+                <div class="admin-welcome"><div><p class="eyebrow">Signed in as <span id="admin-owner-email"></span></p><h2>Keep the lot and follow-up in view.</h2></div><button class="button button-outline" id="admin-logout" type="button">Sign out</button></div>
+                <div class="admin-stats" aria-live="polite"><article><span>Public vehicles</span><strong id="admin-stat-active">0</strong></article><article><span>New inquiries</span><strong id="admin-stat-new">0</strong></article><article><span>All inquiries</span><strong id="admin-stat-total">0</strong></article></div>
+                <div class="admin-tabs" role="tablist" aria-label="Dealer dashboard sections">
+                    <button id="vehicles-tab" class="admin-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="vehicles-panel">Inventory</button>
+                    <button id="inquiries-tab" class="admin-tab" type="button" role="tab" aria-selected="false" aria-controls="inquiries-panel">Inquiries</button>
+                </div>
+                <section id="vehicles-panel" class="admin-panel" role="tabpanel" aria-labelledby="vehicles-tab">
+                    <div class="admin-panel-heading"><div><p class="eyebrow">Persistent local inventory</p><h2>Vehicles</h2></div><button class="button" id="vehicle-add" type="button">Add vehicle <span aria-hidden="true">＋</span></button></div>
+                    <label class="admin-search" for="vehicle-search">Find a vehicle<input id="vehicle-search" type="search" placeholder="Search ID, make, or model"></label>
+                    <form id="vehicle-form" class="vehicle-editor" hidden>
+                        <div class="admin-panel-heading"><div><p class="eyebrow" id="vehicle-form-mode">Vehicle record</p><h3 id="vehicle-form-title">Add a vehicle</h3></div><button class="icon-button" id="vehicle-cancel" type="button" aria-label="Cancel vehicle edit">×</button></div>
+                        <div class="editor-grid">
+                            <div class="form-field"><label for="vehicle-id">Unique ID</label><input id="vehicle-id" name="id" required maxlength="80" pattern="[A-Za-z0-9][A-Za-z0-9._\-]*" autocomplete="off"></div>
+                            <div class="form-field"><label for="vehicle-year">Year</label><input id="vehicle-year" name="year" type="number" min="1980" max="2035" required></div>
+                            <div class="form-field"><label for="vehicle-make">Make</label><input id="vehicle-make" name="make" required maxlength="60"></div>
+                            <div class="form-field"><label for="vehicle-model">Model</label><input id="vehicle-model" name="model" required maxlength="80"></div>
+                            <div class="form-field"><label for="vehicle-trim">Trim <span>(optional)</span></label><input id="vehicle-trim" name="trim" maxlength="80"></div>
+                            <div class="form-field"><label for="vehicle-price">Price (USD)</label><input id="vehicle-price" name="price" type="number" min="1" max="2000000" step="1" required></div>
+                            <div class="form-field"><label for="vehicle-mileage">Mileage</label><input id="vehicle-mileage" name="mileage" type="number" min="0" max="1500000" step="1" required></div>
+                            <div class="form-field"><label for="vehicle-condition">Condition</label><select id="vehicle-condition" name="condition" required><option>Pre-owned</option><option>New</option></select></div>
+                            <div class="form-field"><label for="vehicle-transmission">Transmission</label><select id="vehicle-transmission" name="transmission" required><option>Automatic</option><option>CVT</option><option>Manual</option><option>Single-Speed</option></select></div>
+                            <div class="form-field"><label for="vehicle-fuel">Fuel type</label><input id="vehicle-fuel" name="fuel" required maxlength="40"></div>
+                            <div class="form-field"><label for="vehicle-body">Body style</label><input id="vehicle-body" name="body" required maxlength="40"></div>
+                            <div class="form-field"><label for="vehicle-engine">Engine</label><input id="vehicle-engine" name="engine" maxlength="80"></div>
+                            <div class="form-field"><label for="vehicle-drivetrain">Drivetrain</label><input id="vehicle-drivetrain" name="drivetrain" maxlength="40"></div>
+                            <div class="form-field"><label for="vehicle-exterior">Exterior color</label><input id="vehicle-exterior" name="exterior" maxlength="60"></div>
+                            <div class="form-field"><label for="vehicle-interior">Interior color</label><input id="vehicle-interior" name="interior" maxlength="60"></div>
+                            <div class="form-field"><label for="vehicle-vin">VIN or demo ID</label><input id="vehicle-vin" name="vin" maxlength="40"></div>
+                            <div class="form-field"><label for="vehicle-spec-source">Specification source URL</label><input id="vehicle-spec-source" name="specSource" type="url" placeholder="https://…"></div>
+                            <div class="form-field full"><label for="vehicle-description">Description</label><textarea id="vehicle-description" name="description" required minlength="10" maxlength="2000"></textarea></div>
+                            <div class="form-field full"><label for="vehicle-features">Features <span>(one per line)</span></label><textarea id="vehicle-features" name="features" maxlength="3000"></textarea></div>
+                            <div class="form-field full"><label for="vehicle-images">Authorized image URLs <span>(one HTTPS URL per line)</span></label><textarea id="vehicle-images" name="images" required placeholder="https://…" maxlength="12000"></textarea></div>
+                            <div class="form-field full"><label for="vehicle-review-notes">Internal verification note <span>(owner only)</span></label><textarea id="vehicle-review-notes" name="reviewNotes" maxlength="500"></textarea></div>
+                            <div class="form-field full consent-field"><input id="vehicle-active" name="active" type="checkbox" checked><label for="vehicle-active">Show this vehicle in the public inventory</label></div>
+                        </div>
+                        <div class="editor-actions"><button class="button" type="submit">Save vehicle</button><button class="button button-outline" id="vehicle-cancel-bottom" type="button">Cancel</button></div>
+                        <p class="form-status" id="vehicle-form-status" role="status" aria-live="polite"></p>
+                    </form>
+                    <div class="table-wrapper"><table class="admin-table"><thead><tr><th scope="col">Vehicle</th><th scope="col">Price</th><th scope="col">Mileage</th><th scope="col">Availability</th><th scope="col">Action</th></tr></thead><tbody id="admin-vehicles"></tbody></table></div>
+                </section>
+                <section id="inquiries-panel" class="admin-panel" role="tabpanel" aria-labelledby="inquiries-tab" hidden>
+                    <div class="admin-panel-heading"><div><p class="eyebrow">Private owner inbox · latest 200</p><h2>Customer inquiries</h2></div></div>
+                    <div id="admin-inquiries" class="inquiry-list"></div>
+                    <div class="empty-state" id="inquiries-empty" hidden><h3>No inquiries yet</h3><p>Use fictional details in a public contact form while running the local Node server to test the workflow.</p></div>
+                </section>
+            </section>
+        </div></section>
+    </main>
+    <footer class="site-footer"><div class="container"><div class="footer-bottom"><span>© <span data-year></span> Apex Motors · Local portfolio demo</span><span class="demo-disclaimer">Inquiry details stay in the local SQLite file.</span></div></div></footer>
+</body>
+</html>

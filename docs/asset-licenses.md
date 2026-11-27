@@ -13,7 +13,7 @@ licensed, vehicle-accurate photographs and retain any required attribution.
 ## Vehicle data
 
 The 19 added 2023 vehicle configurations link to their U.S. EPA FuelEconomy.gov
-vehicle records in `data/vehicles.js`. These references support the listed
+vehicle records in `data/vehicles.json`. These references support the listed
 powertrain, fuel, transmission, drivetrain, and vehicle class details. They do
 not establish specific factory equipment or every retail trim. Demo prices and
 mileage are fictional, and unverified features are omitted rather than inferred.

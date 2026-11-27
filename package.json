@@ -1,0 +1,14 @@
+{
+  "name": "apex-motors-dealership-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "setup:admin": "node scripts/create-admin.mjs",
+    "test": "node --test"
+  }
+}

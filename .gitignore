@@ -1,0 +1,8 @@
+node_modules/
+.env
+.env.*
+!.env.example
+coverage/
+data/apex.sqlite
+data/apex.sqlite-shm
+data/apex.sqlite-wal
