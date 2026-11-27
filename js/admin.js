@@ -373,6 +373,11 @@
   });
 
   window.ApexSite.ready.then(async () => {
+    if (!window.ApexSite.apiAvailable.value) {
+      showUnavailable();
+      return;
+    }
+
     try {
       await api("/api/health");
       const session = await api("/api/admin/session");

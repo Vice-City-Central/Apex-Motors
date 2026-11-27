@@ -93,16 +93,18 @@
   const apiAvailable = { value: false };
   const ready = (async () => {
     let vehicles = [];
-    try {
-      const response = await fetch("/api/vehicles", { headers: { Accept: "application/json" } });
-      if (response.ok) {
-        const apiVehicles = await response.json();
-        if (!Array.isArray(apiVehicles)) throw new Error("Inventory response was not a list.");
-        vehicles = apiVehicles;
-        apiAvailable.value = true;
+    if (!window.location.hostname.endsWith(".github.io")) {
+      try {
+        const response = await fetch("/api/vehicles", { headers: { Accept: "application/json" } });
+        if (response.ok) {
+          const apiVehicles = await response.json();
+          if (!Array.isArray(apiVehicles)) throw new Error("Inventory response was not a list.");
+          vehicles = apiVehicles;
+          apiAvailable.value = true;
+        }
+      } catch {
+        apiAvailable.value = false;
       }
-    } catch {
-      apiAvailable.value = false;
     }
     if (!apiAvailable.value) {
       try {
