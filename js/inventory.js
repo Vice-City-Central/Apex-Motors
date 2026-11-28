@@ -81,7 +81,7 @@
     elements.count.textContent = `${filtered.length} ${filtered.length === 1 ? "vehicle" : "vehicles"} shown`;
     elements.empty.hidden = filtered.length !== 0;
     results.hidden = filtered.length === 0;
-    results.innerHTML = filtered.map((vehicle) => window.ApexSite.vehicleCard(vehicle)).join("");
+    results.replaceChildren(...filtered.map(window.ApexSite.vehicleCard));
   };
 
   const reset = () => {

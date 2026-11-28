@@ -57,6 +57,9 @@ test("serves the sample inventory and does not expose database files", async () 
   const vehicles = await inventory.json();
   assert.equal(vehicles.length, 40);
   assert.equal(new Set(vehicles.map((vehicle) => vehicle.id)).size, 40);
+  const creditedVehicle = vehicles.find((vehicle) => vehicle.id === "2021-Toyota-4Runner-TRD-Off-Road");
+  assert.equal(creditedVehicle.imageCredit.author, "HJUdall");
+  assert.equal(creditedVehicle.imageCredit.license, "CC0");
   assert.equal(inventory.headers.get("x-content-type-options"), "nosniff");
   assert.equal(inventory.headers.get("x-frame-options"), "DENY");
 
@@ -146,6 +149,12 @@ test("allows the owner to create, edit, and archive vehicles", async () => {
     vin: "DEMO-NEW",
     description: "A sample vehicle added by the dealer.",
     features: ["Sample feature"],
+    imageCredit: {
+      author: "Sample Photographer",
+      license: "CC BY 4.0",
+      licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+      sourceUrl: "https://example.test/source"
+    },
     images: ["https://example.test/vehicle.jpg"],
     active: true
   };
@@ -170,6 +179,17 @@ test("allows the owner to create, edit, and archive vehicles", async () => {
   });
   assert.equal(invalidImage.status, 400);
 
+  const invalidImageCredit = await request("/api/admin/vehicles", {
+    method: "POST",
+    cookie,
+    body: {
+      ...vehicle,
+      id: "invalid-image-credit",
+      imageCredit: { ...vehicle.imageCredit, licenseUrl: "javascript:alert(1)" }
+    }
+  });
+  assert.equal(invalidImageCredit.status, 400);
+
   const duplicateVin = await request("/api/admin/vehicles", {
     method: "POST",
     cookie,
@@ -180,10 +200,12 @@ test("allows the owner to create, edit, and archive vehicles", async () => {
   const edited = await request(`/api/admin/vehicles/${vehicle.id}`, {
     method: "PUT",
     cookie,
-    body: { ...vehicle, price: 24000 }
+    body: (({ imageCredit, ...editableVehicle }) => ({ ...editableVehicle, price: 24000 }))(vehicle)
   });
   assert.equal(edited.status, 200);
-  assert.equal((await edited.json()).price, 24000);
+  const editedVehicle = await edited.json();
+  assert.equal(editedVehicle.price, 24000);
+  assert.deepEqual(editedVehicle.imageCredit, vehicle.imageCredit);
 
   const archived = await request(`/api/admin/vehicles/${vehicle.id}`, {
     method: "DELETE",

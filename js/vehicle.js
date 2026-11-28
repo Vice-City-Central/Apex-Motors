@@ -69,6 +69,12 @@
       featureList.append(item);
     });
     featureList.closest(".detail-section").hidden = vehicle.features.length === 0;
+    const imageAttribution = window.ApexSite.imageAttribution(vehicle);
+    const imageCredit = document.querySelector("#vehicle-image-credit");
+    if (imageAttribution) {
+      imageCredit.replaceChildren(imageAttribution);
+      imageCredit.hidden = false;
+    }
 
     const mainImage = document.querySelector("#gallery-main-image");
     const thumbs = document.querySelector("#gallery-thumbs");
@@ -110,7 +116,7 @@
 
     const similar = vehicles.filter((item) => item.id !== vehicle.id && item.body === vehicle.body).slice(0, 2);
     if (similar.length) {
-      document.querySelector("#similar-vehicles").innerHTML = similar.map(window.ApexSite.vehicleCard).join("");
+      document.querySelector("#similar-vehicles").replaceChildren(...similar.map(window.ApexSite.vehicleCard));
       document.querySelector("#similar-section").hidden = false;
     }
   }).catch(() => {

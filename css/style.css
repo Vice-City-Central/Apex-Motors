@@ -111,6 +111,9 @@ h3 { line-height: 1.3; }
 .vehicle-card-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .45s ease; }
 .vehicle-card:hover .vehicle-card-image img { transform: scale(1.035); }
 .condition-tag { position: absolute; top: 13px; left: 13px; padding: 5px 9px; background: rgba(255,255,255,.94); color: var(--ink); font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.photo-credit { margin: 0; padding: 8px 18px 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+.photo-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+#vehicle-image-credit .photo-credit { padding: 8px 0 0; }
 .vehicle-card-body { padding: 17px 18px 18px; }
 .vehicle-card-title { margin: 0 0 5px; font-size: 18px; letter-spacing: -.025em; }
 .vehicle-card-title a { text-decoration: none; }

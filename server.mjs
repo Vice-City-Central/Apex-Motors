@@ -56,6 +56,20 @@ function optionalText(value, label, maximum) {
   return value.trim();
 }
 
+function requiredHttpsUrl(value, label) {
+  const text = requiredText(value, label, 2048);
+  let parsed;
+  try {
+    parsed = new URL(text);
+  } catch {
+    throw new ApiError(400, `${label} must be a valid HTTPS URL.`);
+  }
+  if (parsed.protocol !== "https:") {
+    throw new ApiError(400, `${label} must be a valid HTTPS URL.`);
+  }
+  return parsed.href;
+}
+
 function validInteger(value, label, minimum, maximum) {
   if (!Number.isSafeInteger(value) || value < minimum || value > maximum) {
     throw new ApiError(400, `${label} must be a whole number between ${minimum} and ${maximum}.`);
@@ -120,6 +134,20 @@ export function validateVehicle(input) {
     }
   }
 
+  let imageCredit;
+  if (input.imageCredit !== undefined) {
+    const credit = input.imageCredit;
+    if (!credit || typeof credit !== "object" || Array.isArray(credit)) {
+      throw new ApiError(400, "Image credit must be a valid object.");
+    }
+    imageCredit = {
+      author: requiredText(credit.author, "Image credit author", 120),
+      license: requiredText(credit.license, "Image license", 80),
+      licenseUrl: requiredHttpsUrl(credit.licenseUrl, "Image license URL"),
+      sourceUrl: requiredHttpsUrl(credit.sourceUrl, "Image source URL")
+    };
+  }
+
   const id = requiredText(input.id, "Vehicle ID", 80);
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(id)) {
     throw new ApiError(400, "Vehicle ID may contain only letters, numbers, periods, underscores, and hyphens.");
@@ -145,6 +173,7 @@ export function validateVehicle(input) {
     description: requiredText(input.description, "Description", 2000),
     features: features.map((feature) => feature.trim()),
     images: cleanImages,
+    ...(imageCredit ? { imageCredit } : {}),
     active,
     specSource,
     reviewNotes: optionalText(input.reviewNotes, "Internal review notes", 500)
@@ -569,7 +598,15 @@ function routeApi(db, request, response, pathname, limiter, clock) {
     const vehicleMatch = pathname.match(/^\/api\/admin\/vehicles\/([^/]+)$/);
     if (vehicleMatch && request.method === "PUT") {
       const id = vehicleMatch[1];
-      const vehicle = validateVehicle({ ...request._jsonBody, id });
+      const existingRow = db.prepare("SELECT payload FROM vehicles WHERE id = ?").get(id);
+      if (!existingRow) throw new ApiError(404, "Vehicle not found.");
+      const existingVehicle = JSON.parse(existingRow.payload);
+      const submitted = request._jsonBody;
+      const vehicleInput = { ...submitted, id };
+      if (submitted && submitted.imageCredit === undefined && existingVehicle.imageCredit) {
+        vehicleInput.imageCredit = existingVehicle.imageCredit;
+      }
+      const vehicle = validateVehicle(vehicleInput);
       if (vehicle.vin && db.prepare(
         "SELECT 1 FROM vehicles WHERE id <> ? AND json_extract(payload, '$.vin') = ?"
       ).get(id, vehicle.vin)) {

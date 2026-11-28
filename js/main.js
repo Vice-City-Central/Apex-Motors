@@ -39,40 +39,122 @@
     image.parentElement?.classList.add("image-unavailable");
   }, true);
 
-  const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[character]);
-
   const safeImageUrl = (value) => {
+    if (typeof value !== "string" || !value) return "";
     try {
       const url = new URL(value, window.location.origin);
-      return url.protocol === "https:" || url.origin === window.location.origin ? url.href : "";
+      return url.protocol === "https:"
+        || (url.protocol === "http:" && url.origin === window.location.origin)
+        ? url.href
+        : "";
     } catch {
       return "";
     }
   };
 
+  const imageAttribution = (vehicle) => {
+    if (!vehicle.imageCredit) return null;
+
+    const { author, license, licenseUrl, sourceUrl } = vehicle.imageCredit;
+    const credit = document.createElement("p");
+    credit.className = "photo-credit";
+    const safeSourceUrl = safeImageUrl(sourceUrl);
+    const safeLicenseUrl = safeImageUrl(licenseUrl);
+    if (!author || !license || !safeSourceUrl || !safeLicenseUrl) {
+      credit.textContent = "Photo attribution needs review.";
+      return credit;
+    }
+
+    const source = document.createElement("a");
+    source.href = safeSourceUrl;
+    source.target = "_blank";
+    source.rel = "noopener noreferrer";
+    source.textContent = `Photo: ${author}`;
+    const licenseLink = document.createElement("a");
+    licenseLink.href = safeLicenseUrl;
+    licenseLink.target = "_blank";
+    licenseLink.rel = "noopener noreferrer";
+    licenseLink.textContent = license;
+    credit.append(source, " · ", licenseLink, " · displayed cropped to fit");
+    return credit;
+  };
+
   const vehicleCard = (vehicle) => {
     const title = `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
-    const escapedTitle = escapeHtml(title);
-    const href = `vehicle.html?id=${encodeURIComponent(vehicle.id)}`;
-    const image = safeImageUrl(vehicle.images?.[0]);
-    return `<article class="vehicle-card">
-      <a class="vehicle-card-image" href="${href}" aria-label="View ${escapedTitle}">
-        ${image ? `<img src="${escapeHtml(image)}" alt="Representative ${escapeHtml(vehicle.body.toLowerCase())} photo for ${escapedTitle}" loading="lazy">` : ""}
-        <span class="condition-tag">${escapeHtml(vehicle.condition)}</span>
-      </a>
-      <div class="vehicle-card-body">
-        <h3 class="vehicle-card-title"><a href="${href}">${escapedTitle}</a></h3>
-        ${vehicle.trim ? `<p class="vehicle-trim">${escapeHtml(vehicle.trim)}</p>` : ""}
-        <div class="spec-strip"><span>${Number(vehicle.mileage).toLocaleString("en-US")} mi</span><span>${escapeHtml(vehicle.transmission)}</span><span>${escapeHtml(vehicle.body)}</span></div>
-        <div class="vehicle-card-bottom"><div><p class="vehicle-price">$${Number(vehicle.price).toLocaleString("en-US")}</p><p class="vehicle-mileage">Sample listing · ${escapeHtml(vehicle.fuel)}</p></div><a class="vehicle-arrow" href="${href}" aria-label="View ${escapedTitle} details">→</a></div>
-      </div>
-    </article>`;
+    const href = `vehicle.html?id=${encodeURIComponent(String(vehicle.id))}`;
+    const article = document.createElement("article");
+    article.className = "vehicle-card";
+
+    const imageLink = document.createElement("a");
+    imageLink.className = "vehicle-card-image";
+    imageLink.href = href;
+    imageLink.setAttribute("aria-label", `View ${title}`);
+    const imageUrl = safeImageUrl(vehicle.images?.[0]);
+    if (imageUrl) {
+      const image = document.createElement("img");
+      image.src = imageUrl;
+      image.alt = `Representative ${String(vehicle.body).toLowerCase()} photo for ${title}`;
+      image.loading = "lazy";
+      imageLink.append(image);
+    }
+    const condition = document.createElement("span");
+    condition.className = "condition-tag";
+    condition.textContent = vehicle.condition;
+    imageLink.append(condition);
+
+    const body = document.createElement("div");
+    body.className = "vehicle-card-body";
+    const heading = document.createElement("h3");
+    heading.className = "vehicle-card-title";
+    const titleLink = document.createElement("a");
+    titleLink.href = href;
+    titleLink.textContent = title;
+    heading.append(titleLink);
+    body.append(heading);
+
+    if (vehicle.trim) {
+      const trim = document.createElement("p");
+      trim.className = "vehicle-trim";
+      trim.textContent = vehicle.trim;
+      body.append(trim);
+    }
+
+    const specs = document.createElement("div");
+    specs.className = "spec-strip";
+    for (const value of [
+      `${Number(vehicle.mileage).toLocaleString("en-US")} mi`,
+      vehicle.transmission,
+      vehicle.body
+    ]) {
+      const spec = document.createElement("span");
+      spec.textContent = value;
+      specs.append(spec);
+    }
+
+    const footer = document.createElement("div");
+    footer.className = "vehicle-card-bottom";
+    const priceGroup = document.createElement("div");
+    const price = document.createElement("p");
+    price.className = "vehicle-price";
+    price.textContent = `$${Number(vehicle.price).toLocaleString("en-US")}`;
+    const mileage = document.createElement("p");
+    mileage.className = "vehicle-mileage";
+    mileage.textContent = `Sample listing · ${vehicle.fuel}`;
+    priceGroup.append(price, mileage);
+
+    const arrow = document.createElement("a");
+    arrow.className = "vehicle-arrow";
+    arrow.href = href;
+    arrow.setAttribute("aria-label", `View ${title} details`);
+    arrow.textContent = "→";
+    footer.append(priceGroup, arrow);
+    body.append(specs, footer);
+
+    article.append(imageLink);
+    const attribution = imageAttribution(vehicle);
+    if (attribution) article.append(attribution);
+    article.append(body);
+    return article;
   };
 
   const apiRequest = async (path, options = {}) => {
@@ -118,7 +200,7 @@
 
     const featured = document.querySelector("#featured-vehicles");
     if (featured && vehicles.length) {
-      featured.innerHTML = vehicles.slice(0, 3).map(vehicleCard).join("");
+      featured.replaceChildren(...vehicles.slice(0, 3).map(vehicleCard));
     }
     document.querySelectorAll("[data-backend-notice]").forEach((notice) => {
       notice.hidden = apiAvailable.value;
@@ -171,7 +253,7 @@
   window.ApexSite = {
     apiAvailable,
     apiRequest,
-    escapeHtml,
+    imageAttribution,
     ready,
     safeImageUrl,
     vehicleCard
