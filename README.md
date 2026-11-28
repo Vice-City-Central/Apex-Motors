@@ -43,7 +43,7 @@ Use fictional contact details while testing.
 - Customer forms validate on the server, apply an in-memory rate limit, and
   save to the private inquiry inbox. Form submissions do not claim delivery to
   email or a CRM.
-- The hosted GitHub Pages site is a static portfolio preview. It can show the
+- The hosted site is a static portfolio preview. It can show the
   sample inventory but cannot run Node, store submissions, or use the dashboard
   until the API is deployed to a separate Node host and the site is configured
   to use that API.
@@ -63,7 +63,7 @@ Use fictional contact details while testing.
 - `contact.html` — inquiry form and clearly fictional contact details.
 - `admin.html` — authenticated local owner dashboard for vehicles and leads.
 - `dealer.html` — dealership-owner product and capability overview.
-- `server.mjs` — same-origin API, security controls, and SQLite persistence.
+- `local-server.mjs` — same-origin API, security controls, and SQLite persistence.
 
 The seed inventory is in `data/vehicles.json` and contains 40 illustrative records. Demo prices, mileage, condition
 labels, and contact details are not current real-world stock. Verify every

@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
-import { createApp, createOwnerAccount } from "../server.mjs";
+import { createApp, createOwnerAccount } from "../local-server.mjs";
 
 const temporaryDirectory = mkdtempSync(join(tmpdir(), "apex-motors-test-"));
 const app = createApp({ databasePath: join(temporaryDirectory, "test.sqlite") });

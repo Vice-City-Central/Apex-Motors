@@ -6,3 +6,5 @@ coverage/
 data/apex.sqlite
 data/apex.sqlite-shm
 data/apex.sqlite-wal
+.vercel
+.env*
