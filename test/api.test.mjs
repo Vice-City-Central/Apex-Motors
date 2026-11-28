@@ -1,33 +1,27 @@
 import assert from "node:assert/strict";
-import { createServer } from "node:http";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
-import { createApp, createOwnerAccount, handleStaticPreview } from "../server.mjs";
+import { createApp, createOwnerAccount } from "../local-server.mjs";
 
 const temporaryDirectory = mkdtempSync(join(tmpdir(), "apex-motors-test-"));
 const app = createApp({ databasePath: join(temporaryDirectory, "test.sqlite") });
-const previewServer = createServer(handleStaticPreview);
 const ownerEmail = "owner@example.test";
 const ownerPassword = "sample-test-password-123";
 createOwnerAccount(app.db, ownerEmail, ownerPassword);
 
 let baseUrl;
-let previewBaseUrl;
 before(async () => {
-  await Promise.all([app.server, previewServer].map((server) => new Promise((resolve, reject) => {
-    server.once("error", reject);
-    server.listen(0, "127.0.0.1", resolve);
-  })));
+  await new Promise((resolve, reject) => {
+    app.server.once("error", reject);
+    app.server.listen(0, "127.0.0.1", resolve);
+  });
   baseUrl = `http://127.0.0.1:${app.server.address().port}`;
-  previewBaseUrl = `http://127.0.0.1:${previewServer.address().port}`;
 });
 
 after(async () => {
-  await Promise.all([app.server, previewServer].map((server) => new Promise((resolve, reject) => {
-    server.close((error) => error ? reject(error) : resolve());
-  })));
+  await new Promise((resolve, reject) => app.server.close((error) => error ? reject(error) : resolve()));
   app.db.close();
   rmSync(temporaryDirectory, { recursive: true, force: true });
 });
@@ -73,20 +67,6 @@ test("serves the sample inventory and does not expose database files", async () 
   assert.equal(database.status, 404);
   const hidden = await request("/.git/config");
   assert.equal(hidden.status, 404);
-});
-
-test("serves the static preview without initializing a local database", async () => {
-  const page = await fetch(`${previewBaseUrl}/`);
-  assert.equal(page.status, 200);
-  assert.match(await page.text(), /Apex Motors/);
-
-  const inventory = await fetch(`${previewBaseUrl}/data/vehicles.json`);
-  assert.equal(inventory.status, 200);
-  assert.equal((await inventory.json()).length, 40);
-
-  const api = await fetch(`${previewBaseUrl}/api/vehicles`);
-  assert.equal(api.status, 503);
-  assert.match((await api.json()).error, /hosted preview is static/i);
 });
 
 test("requires an authenticated owner for inventory and inquiry records", async () => {

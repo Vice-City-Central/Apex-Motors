@@ -473,32 +473,6 @@ function serveStatic(request, response, pathname, root) {
   }
 }
 
-export function handleStaticPreview(request, response) {
-  setSecurityHeaders(request, response);
-  try {
-    const pathname = parsePathname(request);
-    if (pathname.startsWith("/api/")) {
-      sendJson(response, 503, {
-        error: "The hosted preview is static. Run the Node server locally to use inquiry and dashboard features."
-      });
-      return;
-    }
-    serveStatic(request, response, pathname, ROOT);
-  } catch (error) {
-    if (response.headersSent) {
-      response.destroy();
-      return;
-    }
-    const status = error instanceof ApiError ? error.status : 500;
-    if (status === 500) console.error("Static preview request failed:", error.message);
-    sendJson(response, status, {
-      error: status === 500 ? "The request could not be completed." : error.message
-    });
-  }
-}
-
-export default handleStaticPreview;
-
 function validateInquiry(input, db) {
   const name = requiredText(input.name, "Name", 80);
   if (name.length < 2) throw new ApiError(400, "Name must be at least 2 characters.");

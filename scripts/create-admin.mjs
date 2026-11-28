@@ -1,6 +1,6 @@
 import { createInterface } from "node:readline";
 import { DatabaseSync } from "node:sqlite";
-import { createOwnerAccount, initializeDatabase, ApiError } from "../server.mjs";
+import { createOwnerAccount, initializeDatabase, ApiError } from "../local-server.mjs";
 
 function ask(question) {
   const prompt = createInterface({ input: process.stdin, output: process.stdout });
